@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Uthux Design Academy</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=IBM+Plex+Mono:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --bg:       #050810;
+      --bg2:      #080d1a;
+      --surface:  #0d1526;
+      --border:   rgba(0, 210, 255, 0.12);
+      --cyan:     #00d2ff;
+      --cyan-dim: rgba(0, 210, 255, 0.15);
+      --cyan-glow:rgba(0, 210, 255, 0.35);
+      --green:    #00ff9d;
+      --green-dim:rgba(0, 255, 157, 0.12);
+      --magenta:  #ff2d78;
+      --text:     #e2eaf8;
+      --muted:    #5a7090;
+      --mid:      #8aa0c0;
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'IBM Plex Mono', monospace;
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+      cursor: none;
+    }
+    /* CURSOR */
+    #cursor {
+      position: fixed; width: 10px; height: 10px;
+      background: var(--cyan); border-radius: 50%;
+      pointer-events: none; z-index: 9999;
+      transform: translate(-50%,-50%);
+      transition: width 0.2s, height 0.2s;
+      box-shadow: 0 0 12px var(--cyan), 0 0 30px var(--cyan-glow);
+    }
+    #cursor-ring {
+      position: fixed; width: 32px; height: 32px;
+      border: 1px solid var(--cyan-glow); border-radius: 50%;
+      pointer-events: none; z-index: 9998;
+      transform: translate(-50%,-50%);
+      transition: width 0.3s, height 0.3s;
+    }
+    /* GRID BG */
+    body::after {
+      content: '';
+      position: fixed; inset: 0;
+      background-image:
+        linear-gradient(rgba(0,210,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,210,255,0.03) 1px, transparent 1px);
+      background-size: 60px 60px;
+      pointer-events: none; z-index: 0;
+    }
+    /* NAV */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 500;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1.2rem 4rem;
+      background: rgba(5,8,16,0.85);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-logo {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.3rem; font-weight: 800; letter-spacing: 0.06em; color: var(--text);
+    }
+    .nav-logo span { color: var(--cyan); text-shadow: 0 0 20px var(--cyan); }
+    .nav-tag {
+      font-size: 0.6rem; color: var(--green); letter-spacing: 0.12em;
+      background: var(--green-dim); border: 1px solid rgba(0,255,157,0.2);
+      padding: 0.15rem 0.5rem; border-radius: 2px; margin-left: 0.7rem; vertical-align: middle;
+    }
+    .nav-links { display: flex; gap: 2.5rem; list-style: none; align-items: center; }
+    .nav-links a {
+      text-decoration: none; font-size: 0.72rem; letter-spacing: 0.12em;
+      text-transform: uppercase; color: var(--muted); transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--cyan); }
+    .btn-nav {
+      border: 1px solid var(--cyan); color: var(--cyan) !important;
+      padding: 0.5rem 1.2rem; font-size: 0.7rem !important; letter-spacing: 0.14em !important;
+      transition: background 0.2s, box-shadow 0.2s !important;
+    }
+    .btn-nav:hover { background: var(--cyan-dim) !important; box-shadow: 0 0 20px var(--cyan-glow) !important; }
+    /* HERO */
+    #hero {
+      position: relative; min-height: 100vh;
+      display: flex; flex-direction: column; justify-content: center;
+      padding: 8rem 4rem 5rem; z-index: 1; overflow: hidden;
+    }
+    .orb { position: absolute; border-radius: 50%; filter: blur(80px); animation: drift 10s ease-in-out infinite alternate; pointer-events: none; }
+    .orb-1 { width: 500px; height: 500px; background: rgba(0,210,255,0.07); top: -100px; right: -100px; }
+    .orb-2 { width: 400px; height: 400px; background: rgba(0,255,157,0.05); bottom: -50px; left: 20%; animation-delay: -4s; }
+    .orb-3 { width: 300px; height: 300px; background: rgba(255,45,120,0.04); top: 30%; right: 20%; animation-delay: -7s; }
+    @keyframes drift { from { transform: translate(0,0) scale(1); } to { transform: translate(30px,20px) scale(1.05); } }
+    .hero-status {
+      display: flex; align-items: center; gap: 0.6rem;
+      font-size: 0.7rem; color: var(--green); letter-spacing: 0.15em;
+      text-transform: uppercase; margin-bottom: 2rem;
+      animation: fadeUp 0.8s ease both;
+    }
+    .status-dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--green); box-shadow: 0 0 8px var(--green);
+      animation: pulse 2s ease infinite;
+    }
+    @keyframes pulse { 0%,100% { opacity:1; box-shadow:0 0 8px var(--green); } 50% { opacity:0.5; box-shadow:0 0 20px var(--green); } }
+    .hero-title {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(3.5rem,7vw,7rem); font-weight: 800;
+      line-height: 0.95; letter-spacing: -0.02em; margin-bottom: 2rem;
+      animation: fadeUp 0.8s ease both 0.1s;
+    }
+    .hero-title .line1 { color: var(--text); display: block; }
+    .hero-title .line2 { display: block; -webkit-text-stroke: 1px var(--cyan); color: transparent; text-shadow: 0 0 60px rgba(0,210,255,0.2); }
+    .hero-title .line3 { color: var(--text); display: block; }
+    .hero-desc {
+      font-size: 0.85rem; line-height: 1.8; color: var(--mid);
+      max-width: 480px; margin-bottom: 3rem;
+      animation: fadeUp 0.8s ease both 0.2s;
+    }
+    .hero-actions { display: flex; gap: 1rem; align-items: center; animation: fadeUp 0.8s ease both 0.3s; }
+    .btn-primary {
+      display: inline-flex; align-items: center; gap: 0.6rem;
+      background: var(--cyan); color: var(--bg); text-decoration: none;
+      font-family: 'IBM Plex Mono', monospace; font-size: 0.75rem; font-weight: 500;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      padding: 0.9rem 2rem;
+      clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
+      transition: box-shadow 0.25s, transform 0.2s;
+      cursor: none; border: none;
+    }
+    .btn-primary:hover { box-shadow: 0 0 30px var(--cyan-glow), 0 0 60px rgba(0,210,255,0.15); transform: translateY(-2px); }
+    .btn-ghost {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      background: transparent; color: var(--mid); text-decoration: none;
+      font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase;
+      padding: 0.9rem 1.5rem; border: 1px solid var(--border);
+      transition: color 0.2s, border-color 0.2s; cursor: none;
+    }
+    .btn-ghost:hover { color: var(--cyan); border-color: var(--cyan-glow); }
+    /* Terminal */
+    .hero-floater {
+      position: absolute; right: 4rem; top: 50%; transform: translateY(-50%);
+      width: 340px; animation: fadeUp 1s ease both 0.4s;
+    }
+    .terminal-card { background: var(--surface); border: 1px solid var(--border); border-radius: 4px; overflow: hidden; }
+    .terminal-bar {
+      display: flex; align-items: center; gap: 0.5rem;
+      padding: 0.7rem 1rem; background: rgba(0,210,255,0.04);
+      border-bottom: 1px solid var(--border);
+    }
+    .t-dot { width: 8px; height: 8px; border-radius: 50%; }
+    .t-dot-r { background: #ff5f57; } .t-dot-y { background: #ffbd2e; } .t-dot-g { background: #28ca41; }
+    .terminal-title { font-size: 0.65rem; color: var(--muted); margin-left: auto; letter-spacing: 0.1em; }
+    .terminal-body { padding: 1.2rem; font-size: 0.72rem; line-height: 2; }
+    .t-line { display: flex; gap: 0.6rem; }
+    .t-prompt { color: var(--green); } .t-cmd { color: var(--cyan); }
+    .t-out { color: var(--mid); padding-left: 1.4rem; }
+    .t-out.highlight { color: var(--green); }
+    .t-cursor { display: inline-block; width: 8px; height: 14px; background: var(--cyan); margin-left: 2px; vertical-align: middle; animation: blink 1s step-end infinite; }
+    @keyframes blink { 0%,100% { opacity:1; } 50% { opacity:0; } }
+    /* MARQUEE */
+    .marquee-wrap {
+      position: relative; overflow: hidden; z-index: 1;
+      border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+      background: rgba(0,210,255,0.02); padding: 0.9rem 0;
+    }
+    .marquee-track { display: flex; gap: 4rem; width: max-content; animation: marquee 22s linear infinite; }
+    .marquee-item { display: flex; align-items: center; gap: 1rem; font-size: 0.7rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+    .marquee-item span { color: var(--cyan); font-size: 0.5rem; }
+    @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+    /* STATS */
+    #stats { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(4,1fr); gap: 1px; background: var(--border); }
+    .stat-cell {
+      background: var(--bg); padding: 3.5rem 2.5rem; position: relative; overflow: hidden; transition: background 0.3s;
+    }
+    .stat-cell::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+      transform: scaleX(0); transition: transform 0.4s;
+    }
+    .stat-cell:hover { background: var(--surface); }
+    .stat-cell:hover::before { transform: scaleX(1); }
+    .stat-num { font-family: 'Syne', sans-serif; font-size: 3.8rem; font-weight: 800; line-height: 1; color: var(--text); }
+    .stat-num sup { font-size: 1.5rem; color: var(--cyan); }
+    .stat-label { font-size: 0.65rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--muted); margin-top: 0.6rem; }
+    /* COURSES */
+    #courses { position: relative; z-index: 1; padding: 7rem 4rem; }
+    .section-eyebrow { font-size: 0.65rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--cyan); margin-bottom: 1rem; }
+    .section-title { font-family: 'Syne', sans-serif; font-size: clamp(2rem,3.5vw,3rem); font-weight: 700; color: var(--text); margin-bottom: 4rem; line-height: 1.15; }
+    .section-title em { font-style: normal; -webkit-text-stroke: 1px var(--cyan); color: transparent; }
+    .courses-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 1px; background: var(--border); border: 1px solid var(--border); }
+    .course-card {
+      background: var(--bg); padding: 2.5rem 2rem; position: relative; overflow: hidden; transition: background 0.3s;
+    }
+    .course-card::after {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(135deg, var(--cyan-dim) 0%, transparent 60%);
+      opacity: 0; transition: opacity 0.3s;
+    }
+    .course-card:hover { background: var(--surface); }
+    .course-card:hover::after { opacity: 1; }
+    .course-num { font-family: 'Syne', sans-serif; font-size: 4rem; font-weight: 800; color: rgba(0,210,255,0.06); line-height: 1; position: absolute; top: 1rem; right: 1.5rem; }
+    .course-icon { font-size: 1.5rem; margin-bottom: 1.2rem; position: relative; z-index: 1; }
+    .course-tag { font-size: 0.6rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--cyan); border: 1px solid rgba(0,210,255,0.25); background: var(--cyan-dim); padding: 0.2rem 0.6rem; border-radius: 2px; display: inline-block; margin-bottom: 1rem; position: relative; z-index: 1; }
+    .course-name { font-family: 'Syne', sans-serif; font-size: 1.15rem; font-weight: 700; color: var(--text); margin-bottom: 0.7rem; position: relative; z-index: 1; }
+    .course-desc { font-size: 0.76rem; color: var(--muted); line-height: 1.75; position: relative; z-index: 1; }
+    .course-meta { display: flex; gap: 1.5rem; margin-top: 1.5rem; font-size: 0.68rem; color: var(--muted); position: relative; z-index: 1; }
+    .course-meta span { color: var(--green); }
+    /* TEAM */
+    #team { position: relative; z-index: 1; padding: 7rem 4rem; background: var(--bg2); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    .team-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 1.5rem; margin-top: 4rem; }
+    .team-card {
+      border: 1px solid var(--border); padding: 2rem; position: relative; overflow: hidden;
+      transition: border-color 0.3s, transform 0.3s;
+      clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%);
+    }
+    .team-card:hover { border-color: var(--cyan-glow); transform: translateY(-4px); }
+    .team-card::before { content: ''; position: absolute; top: 0; right: 0; width: 16px; height: 16px; background: var(--border); }
+    .team-card:hover::before { background: var(--cyan-glow); }
+    .team-avatar { width: 56px; height: 56px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; border: 1px solid var(--border); margin-bottom: 1.2rem; background: var(--surface); }
+    .team-name { font-family: 'Syne', sans-serif; font-size: 1.05rem; font-weight: 700; color: var(--text); margin-bottom: 0.3rem; }
+    .team-role { font-size: 0.65rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--cyan); margin-bottom: 1rem; }
+    .team-bio { font-size: 0.76rem; color: var(--muted); line-height: 1.75; }
+    /* FAQ */
+    #faq { position: relative; z-index: 1; padding: 7rem 4rem; max-width: 860px; margin: 0 auto; }
+    .faq-list { margin-top: 3.5rem; }
+    .faq-item { border-bottom: 1px solid var(--border); cursor: none; }
+    .faq-question { display: flex; justify-content: space-between; align-items: center; padding: 1.5rem 0; font-family: 'Syne', sans-serif; font-size: 0.95rem; font-weight: 600; color: var(--mid); gap: 1rem; transition: color 0.2s; }
+    .faq-question:hover { color: var(--text); }
+    .faq-item.open .faq-question { color: var(--cyan); }
+    .faq-icon { width: 24px; height: 24px; border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 0.9rem; color: var(--muted); flex-shrink: 0; transition: all 0.2s; clip-path: polygon(0 0, calc(100% - 5px) 0, 100% 5px, 100% 100%, 0 100%); }
+    .faq-item.open .faq-icon { background: var(--cyan); color: var(--bg); border-color: var(--cyan); }
+    .faq-answer { font-size: 0.8rem; color: var(--muted); line-height: 1.8; max-height: 0; overflow: hidden; transition: max-height 0.4s ease, padding-bottom 0.3s; }
+    .faq-item.open .faq-answer { max-height: 200px; padding-bottom: 1.5rem; }
+    /* WAITLIST */
+    #waitlist { position: relative; z-index: 1; padding: 8rem 4rem; text-align: center; overflow: hidden; border-top: 1px solid var(--border); }
+    #waitlist::before { content: ''; position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 600px; height: 600px; background: radial-gradient(ellipse, rgba(0,210,255,0.06) 0%, transparent 70%); pointer-events: none; }
+    .waitlist-title { font-family: 'Syne', sans-serif; font-size: clamp(2.5rem,5vw,4.5rem); font-weight: 800; line-height: 1; margin-bottom: 1.5rem; position: relative; }
+    .waitlist-title .w1 { color: var(--text); display: block; }
+    .waitlist-title .w2 { display: block; -webkit-text-stroke: 1px var(--cyan); color: transparent; text-shadow: 0 0 60px rgba(0,210,255,0.15); }
+    .waitlist-sub { font-size: 0.82rem; color: var(--muted); line-height: 1.75; max-width: 440px; margin: 0 auto 2.5rem; position: relative; }
+    .waitlist-form { display: flex; gap: 0; justify-content: center; max-width: 500px; margin: 0 auto; position: relative; }
+    .waitlist-form input { flex: 1; padding: 0.9rem 1.4rem; background: var(--surface); border: 1px solid var(--border); border-right: none; color: var(--text); font-family: 'IBM Plex Mono', monospace; font-size: 0.8rem; outline: none; clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%); }
+    .waitlist-form input::placeholder { color: var(--muted); }
+    .waitlist-form input:focus { border-color: var(--cyan-glow); }
+    /* FOOTER */
+    footer { position: relative; z-index: 1; background: var(--bg); border-top: 1px solid var(--border); padding: 2rem 4rem; display: flex; align-items: center; justify-content: space-between; }
+    .footer-logo { font-family: 'Syne', sans-serif; font-size: 1.1rem; font-weight: 800; color: var(--muted); }
+    .footer-logo span { color: var(--cyan); }
+    footer p { font-size: 0.65rem; color: var(--muted); letter-spacing: 0.08em; }
+    /* ANIMATIONS */
+    @keyframes fadeUp { from { opacity:0; transform:translateY(24px); } to { opacity:1; transform:translateY(0); } }
+    .reveal { opacity:0; transform:translateY(20px); transition: opacity 0.7s ease, transform 0.7s ease; }
+    .reveal.visible { opacity:1; transform:translateY(0); }
+    /* RESPONSIVE */
+    @media (max-width: 960px) {
+      nav { padding: 1.2rem 1.5rem; }
+      .nav-links { display: none; }
+      #hero { padding: 6rem 1.5rem 3rem; }
+      .hero-floater { display: none; }
+      #stats { grid-template-columns: repeat(2,1fr); }
+      .courses-grid, .team-grid { grid-template-columns: 1fr; }
+      #courses, #team, #faq, #waitlist { padding: 4rem 1.5rem; }
+      footer { padding: 1.5rem; flex-direction: column; gap: 0.5rem; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<nav>
+  <div class="nav-logo">UTH<span>UX</span><span class="nav-tag">BETA</span></div>
+  <ul class="nav-links">
+    <li><a href="#courses">Courses</a></li>
+    <li><a href="#team">Team</a></li>
+    <li><a href="#faq">FAQ</a></li>
+    <li><a href="#waitlist" class="btn-nav">Join Waiting Room</a></li>
+  </ul>
+</nav>
+
+<section id="hero">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+  <div class="hero-status"><span class="status-dot"></span>Launching soon — waitlist open</div>
+  <h1 class="hero-title">
+    <span class="line1">Design the</span>
+    <span class="line2">Future.</span>
+    <span class="line3">Own it.</span>
+  </h1>
+  <p class="hero-desc">Uthux is a next-generation design academy for beginners ready to build real skills — UI/UX, graphic design, motion, and product design — taught by practitioners, built for the digital frontier.</p>
+  <div class="hero-actions">
+    <a href="#waitlist" class="btn-primary">→ Join the Waiting Room</a>
+    <a href="#courses" class="btn-ghost">View Courses ↓</a>
+  </div>
+  <div class="hero-floater">
+    <div class="terminal-card">
+      <div class="terminal-bar">
+        <span class="t-dot t-dot-r"></span><span class="t-dot t-dot-y"></span><span class="t-dot t-dot-g"></span>
+        <span class="terminal-title">uthux_academy.sh</span>
+      </div>
+      <div class="terminal-body">
+        <div class="t-line"><span class="t-prompt">›</span><span class="t-cmd">init uthux --student</span></div>
+        <div class="t-line t-out">Loading curriculum...</div>
+        <div class="t-line t-out highlight">✓ UI/UX Design — loaded</div>
+        <div class="t-line t-out highlight">✓ Graphic Design — loaded</div>
+        <div class="t-line t-out highlight">✓ Motion & Animation — loaded</div>
+        <div class="t-line t-out highlight">✓ Product Design — loaded</div>
+        <div class="t-line t-out">Instructor network: online</div>
+        <div class="t-line"><span class="t-prompt">›</span><span class="t-cmd">start --enroll<span class="t-cursor"></span></span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="marquee-wrap">
+  <div class="marquee-track">
+    <div class="marquee-item"><span>◆</span> UI/UX Design</div>
+    <div class="marquee-item"><span>◆</span> Motion & Animation</div>
+    <div class="marquee-item"><span>◆</span> Graphic Design</div>
+    <div class="marquee-item"><span>◆</span> Product Design</div>
+    <div class="marquee-item"><span>◆</span> Visual Systems</div>
+    <div class="marquee-item"><span>◆</span> Design Thinking</div>
+    <div class="marquee-item"><span>◆</span> Portfolio Building</div>
+    <div class="marquee-item"><span>◆</span> UI/UX Design</div>
+    <div class="marquee-item"><span>◆</span> Motion & Animation</div>
+    <div class="marquee-item"><span>◆</span> Graphic Design</div>
+    <div class="marquee-item"><span>◆</span> Product Design</div>
+    <div class="marquee-item"><span>◆</span> Visual Systems</div>
+    <div class="marquee-item"><span>◆</span> Design Thinking</div>
+    <div class="marquee-item"><span>◆</span> Portfolio Building</div>
+  </div>
+</div>
+
+<section id="stats">
+  <div class="stat-cell reveal"><div class="stat-num">4<sup>+</sup></div><div class="stat-label">Design Disciplines</div></div>
+  <div class="stat-cell reveal"><div class="stat-num">12<sup>+</sup></div><div class="stat-label">Expert-led Courses</div></div>
+  <div class="stat-cell reveal"><div class="stat-num">500<sup>+</sup></div><div class="stat-label">On Waitlist</div></div>
+  <div class="stat-cell reveal"><div class="stat-num">100<sup>%</sup></div><div class="stat-label">Beginner Friendly</div></div>
+</section>
+
+<section id="courses">
+  <p class="section-eyebrow reveal">// Curriculum</p>
+  <h2 class="section-title reveal">Learn design from <em>zero</em><br>to portfolio.</h2>
+  <div class="courses-grid">
+    <div class="course-card reveal">
+      <div class="course-num">01</div>
+      <div class="course-icon">🖥</div>
+      <span class="course-tag">UI/UX</span>
+      <div class="course-name">Foundations of UI/UX</div>
+      <div class="course-desc">Research, wireframing, prototyping — learn how to design digital experiences users actually enjoy navigating.</div>
+      <div class="course-meta"><span>8 weeks</span> · Beginner · Figma</div>
+    </div>
+    <div class="course-card reveal">
+      <div class="course-num">02</div>
+      <div class="course-icon">🎨</div>
+      <span class="course-tag">Graphic</span>
+      <div class="course-name">Visual Design Essentials</div>
+      <div class="course-desc">Typography, color theory, layout, and branding — the core visual language every designer must master.</div>
+      <div class="course-meta"><span>6 weeks</span> · Beginner · Adobe</div>
+    </div>
+    <div class="course-card reveal">
+      <div class="course-num">03</div>
+      <div class="course-icon">🎬</div>
+      <span class="course-tag">Motion</span>
+      <div class="course-name">Motion & Animation</div>
+      <div class="course-desc">Discover animation principles and create fluid motion for digital products, reels, and social media.</div>
+      <div class="course-meta"><span>6 weeks</span> · Beginner · After Effects</div>
+    </div>
+  </div>
+</section>
+
+<section id="team">
+  <p class="section-eyebrow reveal">// The Architects</p>
+  <h2 class="section-title reveal">Taught by designers who<br><em>actually ship.</em></h2>
+  <div class="team-grid">
+    <div class="team-card reveal">
+      <div class="team-avatar">👩‍🎨</div>
+      <div class="team-name">Amara Osei</div>
+      <div class="team-role">UI/UX Lead</div>
+      <div class="team-bio">10+ years designing products at scale. Formerly at a leading tech firm, now passionate about empowering the next generation of designers.</div>
+    </div>
+    <div class="team-card reveal">
+      <div class="team-avatar">🧑‍💻</div>
+      <div class="team-name">Kofi Mensah</div>
+      <div class="team-role">Motion & Visual</div>
+      <div class="team-bio">Award-winning motion designer whose campaigns have reached millions. Believes great animation starts with mastering the fundamentals.</div>
+    </div>
+    <div class="team-card reveal">
+      <div class="team-avatar">👩‍🏫</div>
+      <div class="team-name">Zara Alabi</div>
+      <div class="team-role">Product & Graphic</div>
+      <div class="team-bio">Product design strategist with a background in visual storytelling. Makes complex ideas beautifully simple — in work and in teaching.</div>
+    </div>
+  </div>
+</section>
+
+<section id="faq">
+  <p class="section-eyebrow reveal" style="text-align:center">// FAQ</p>
+  <h2 class="section-title reveal" style="text-align:center; margin-bottom:0">Common <em>questions.</em></h2>
+  <div class="faq-list">
+    <div class="faq-item reveal">
+      <div class="faq-question">Do I need prior experience? <span class="faq-icon">+</span></div>
+      <div class="faq-answer">None at all. Uthux is designed from the ground up for complete beginners. All you need is curiosity and a willingness to put in the work.</div>
+    </div>
+    <div class="faq-item reveal">
+      <div class="faq-question">When do courses officially launch? <span class="faq-icon">+</span></div>
+      <div class="faq-answer">We're finalizing our curriculum and platform. Waitlist members get early access and exclusive launch pricing — join now to secure your spot.</div>
+    </div>
+    <div class="faq-item reveal">
+      <div class="faq-question">What software will I need? <span class="faq-icon">+</span></div>
+      <div class="faq-answer">Most courses use Figma (free tier available) and select Adobe tools. We walk you through every setup step — nothing is assumed.</div>
+    </div>
+    <div class="faq-item reveal">
+      <div class="faq-question">Live sessions or self-paced? <span class="faq-icon">+</span></div>
+      <div class="faq-answer">A blend of both. Self-paced video lessons give you flexibility, while live critique sessions ensure you get real feedback from real designers.</div>
+    </div>
+    <div class="faq-item reveal">
+      <div class="faq-question">Will I receive a certificate? <span class="faq-icon">+</span></div>
+      <div class="faq-answer">Yes. Every completed course earns a verifiable Uthux certificate, plus you'll graduate with a real portfolio project ready to show the world.</div>
+    </div>
+  </div>
+</section>
+
+<section id="waitlist">
+  <h2 class="waitlist-title reveal">
+    <span class="w1">Your design era</span>
+    <span class="w2">starts now.</span>
+  </h2>
+  <p class="waitlist-sub reveal">Join the waiting room. Be first through the door — with early access, exclusive pricing, and a community of ambitious designers around you.</p>
+  <div class="waitlist-form reveal">
+    <input type="email" id="wl-email" placeholder="enter_your@email.com" />
+    <button class="btn-primary" onclick="handleWaitlist(this)">→ Join the Waiting Room</button>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-logo">UTH<span>UX</span></div>
+  <p>© 2024 Uthux Design Academy. All rights reserved.</p>
+</footer>
+
+<script>
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursor-ring');
+  let mx=0,my=0,rx=0,ry=0;
+  document.addEventListener('mousemove', e => { mx=e.clientX; my=e.clientY; });
+  function animateCursor() {
+    cursor.style.left=mx+'px'; cursor.style.top=my+'px';
+    rx+=(mx-rx)*0.15; ry+=(my-ry)*0.15;
+    ring.style.left=rx+'px'; ring.style.top=ry+'px';
+    requestAnimationFrame(animateCursor);
+  }
+  animateCursor();
+  document.querySelectorAll('a,button,.faq-item').forEach(el => {
+    el.addEventListener('mouseenter',()=>{ cursor.style.width='16px'; cursor.style.height='16px'; ring.style.width='50px'; ring.style.height='50px'; });
+    el.addEventListener('mouseleave',()=>{ cursor.style.width='10px'; cursor.style.height='10px'; ring.style.width='32px'; ring.style.height='32px'; });
+  });
+  const reveals=document.querySelectorAll('.reveal');
+  const obs=new IntersectionObserver(entries=>{
+    entries.forEach((e,i)=>{ if(e.isIntersecting){ setTimeout(()=>e.target.classList.add('visible'),i*70); obs.unobserve(e.target); } });
+  },{threshold:0.1});
+  reveals.forEach(el=>obs.observe(el));
+  document.querySelectorAll('.faq-item').forEach(item=>{
+    item.addEventListener('click',()=>{
+      const isOpen=item.classList.contains('open');
+      document.querySelectorAll('.faq-item').forEach(i=>{ i.classList.remove('open'); i.querySelector('.faq-icon').textContent='+'; });
+      if(!isOpen){ item.classList.add('open'); item.querySelector('.faq-icon').textContent='×'; }
+    });
+  });
+  function handleWaitlist(btn){
+    const input=document.getElementById('wl-email');
+    if(!input.value||!input.value.includes('@')){ input.style.borderColor='var(--magenta)'; input.placeholder='valid email required...'; setTimeout(()=>{ input.style.borderColor=''; input.placeholder='enter_your@email.com'; },2000); return; }
+    btn.textContent='✓ you\'re on the list';
+    btn.style.background='var(--green)'; btn.style.color='var(--bg)';
+    btn.disabled=true; input.disabled=true; input.style.opacity='0.4';
+  }
+</script>
+</body>
+</html>
